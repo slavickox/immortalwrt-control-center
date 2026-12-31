@@ -1,0 +1,139 @@
+<script lang="ts">
+  import {
+    Activity, Bell, ChevronDown, ChevronRight, CircleHelp, Cpu, Eye,
+    EyeOff, Globe2, HardDrive, LayoutDashboard, LockKeyhole, Menu,
+    Monitor, Moon, Network, Router, Search, Settings, Shield,
+    SlidersHorizontal, Smartphone, Sun, Thermometer, Users, Wifi,
+    RefreshCw, Cable, Check, Gauge, Radio
+  } from '@lucide/svelte'
+
+  type Page = 'dashboard' | 'wifi' | 'network' | 'clients' | 'qos' | 'firewall' | 'services' | 'system'
+  let activePage = $state<Page>('dashboard')
+  let dark = $state(true)
+  let mobileMenu = $state(false)
+  let showPassword = $state(false)
+  let saved = $state(false)
+  let band24 = $state(true)
+  let band5 = $state(true)
+  let ssid24 = $state('Immortal_2G')
+  let ssid5 = $state('Immortal_5G')
+  let password = $state('change-this-password')
+  let security24 = $state('WPA2/WPA3')
+  let security5 = $state('WPA2/WPA3')
+  let channel24 = $state('Auto (1)')
+  let channel5 = $state('Auto (36)')
+  let width24 = $state('20 MHz')
+  let width5 = $state('80 MHz')
+
+  const nav = [
+    { id: 'dashboard', label: 'Pulpit', icon: LayoutDashboard },
+    { id: 'network', label: 'Sieć', icon: Network },
+    { id: 'wifi', label: 'Wi-Fi', icon: Wifi },
+    { id: 'clients', label: 'Klienci', icon: Users },
+    { id: 'qos', label: 'QoS', icon: Gauge },
+    { id: 'firewall', label: 'Firewall', icon: Shield },
+    { id: 'services', label: 'Usługi', icon: SlidersHorizontal },
+    { id: 'system', label: 'System', icon: Settings },
+  ] as const
+
+  function saveWifi() {
+    saved = true
+    setTimeout(() => saved = false, 2600)
+  }
+</script>
+
+<svelte:head>
+  <title>ImmortalWrt Control Center</title>
+  <meta name="description" content="Modern router management for ImmortalWrt" />
+  <meta name="theme-color" content="#111019" />
+</svelte:head>
+
+<div class={['app-shell', !dark && 'light']}>
+  <aside class={['sidebar', mobileMenu && 'open']}>
+    <div class="brand">
+      <div class="brand-mark"><Router size={22} strokeWidth={2.2} /></div>
+      <div><strong>ImmortalWrt</strong><span>CONTROL CENTER</span></div>
+      <button class="mobile-close" onclick={() => mobileMenu = false}><ChevronRight size={18}/></button>
+    </div>
+    <div class="device-pill">
+      <div class="device-icon"><Router size={19}/></div>
+      <div><strong>Archer C2 v3</strong><span><i class="online-dot"></i> Urządzenie online</span></div>
+      <ChevronDown size={15} class="muted"/>
+    </div>
+    <div class="nav-caption">ZARZĄDZANIE</div>
+    <nav>
+      {#each nav as item}
+        <button class={['nav-item', activePage === item.id && 'active']} onclick={() => { activePage = item.id; mobileMenu = false }}>
+          <item.icon size={18} strokeWidth={1.8}/>
+          <span>{item.label}</span>
+          {#if item.id === 'clients'}<span class="nav-count">7</span>{/if}
+        </button>
+      {/each}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="nav-caption">SYSTEM</div>
+      <button class="nav-item"><CircleHelp size={18}/><span>Pomoc i dokumentacja</span></button>
+      <div class="sidebar-foot"><span class="version-dot"></span><span>ImmortalWrt 25.12 SNAPSHOT</span></div>
+    </div>
+  </aside>
+
+  {#if mobileMenu}<button class="scrim" aria-label="Zamknij menu" onclick={() => mobileMenu = false}></button>{/if}
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn mobile-menu" onclick={() => mobileMenu = true}><Menu size={19}/></button>
+        <div class="breadcrumb"><span>Archer C2 v3</span><ChevronRight size={14}/><strong>{nav.find(n => n.id === activePage)?.label}</strong></div>
+      </div>
+      <div class="top-actions">
+        <div class="online-status"><i class="online-dot"></i> Wszystko działa</div>
+        <button class="icon-btn" aria-label="Szukaj"><Search size={18}/></button>
+        <button class="icon-btn" aria-label="Powiadomienia"><Bell size={18}/><b class="notification-dot"></b></button>
+        <button class="icon-btn" aria-label="Zmień motyw" onclick={() => dark = !dark}>{#if dark}<Sun size={18}/>{:else}<Moon size={18}/>{/if}</button>
+        <div class="avatar">A</div>
+      </div>
+    </header>
+
+    <div class="content">
+      {#if activePage === 'dashboard'}
+        <section class="welcome-row">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> CENTRUM ZARZĄDZANIA</div><h1>Witaj z powrotem.</h1><p>Oto aktualny stan Twojej sieci domowej.</p></div>
+          <button class="secondary-btn"><RefreshCw size={15}/> Odśwież dane</button>
+        </section>
+        <section class="hero-card">
+          <div class="hero-glow"></div>
+          <div class="hero-copy"><div class="hero-tag"><span></span> ROUTER GŁÓWNY</div><h2>Twoja sieć.<br/><em>Pod pełną kontrolą.</em></h2><p>TP-Link Archer C2 v3 · Qualcomm Atheros QCA9563</p><div class="hero-meta"><span><Check size={14}/> System aktualny</span><span><Activity size={14}/> Uptime: 2 dni, 14 godz.</span></div></div>
+          <div class="router-art"><div class="router-halo"></div><Router size={120} strokeWidth={0.8}/><div class="router-lights"><i></i><i></i><i></i><i></i></div></div>
+          <div class="hero-side"><span class="side-label">STATUS POŁĄCZENIA</span><strong><i class="online-dot"></i> Online</strong><span>WAN · DHCP</span><span class="ip-address">10.10.248.113</span></div>
+        </section>
+
+        <section class="metric-grid">
+          <article class="metric-card"><div class="metric-head"><span>Procesor</span><span class="metric-icon purple"><Cpu size={17}/></span></div><div class="metric-value">12<small>%</small></div><div class="metric-foot"><span>QCA9563 · 1 rdzeń</span><span class="trend good">Niski</span></div><div class="mini-bars purple-bars"><i style="height:25%"></i><i style="height:40%"></i><i style="height:32%"></i><i style="height:62%"></i><i style="height:43%"></i><i style="height:30%"></i><i style="height:49%"></i><i style="height:35%"></i><i style="height:28%"></i><i style="height:42%"></i><i style="height:32%"></i><i style="height:25%"></i></div></article>
+          <article class="metric-card"><div class="metric-head"><span>Pamięć RAM</span><span class="metric-icon blue"><Activity size={17}/></span></div><div class="metric-value">45<small>%</small></div><div class="metric-foot"><span>25,9 / 57,2 MB</span><span class="trend good">Stabilnie</span></div><div class="progress"><i style="width:45%;background:#4aa8ff"></i></div></article>
+          <article class="metric-card"><div class="metric-head"><span>Pamięć flash</span><span class="metric-icon green"><HardDrive size={17}/></span></div><div class="metric-value">29<small>%</small></div><div class="metric-foot"><span>244 / 832 KB overlay</span><span class="trend good">W normie</span></div><div class="progress"><i style="width:29%;background:#45d59a"></i></div></article>
+          <article class="metric-card"><div class="metric-head"><span>Temperatura</span><span class="metric-icon orange"><Thermometer size={17}/></span></div><div class="metric-value">—<small>°C</small></div><div class="metric-foot"><span>Czujnik niedostępny</span><span class="trend neutral">Brak odczytu</span></div><div class="temperature-line"><span></span></div></article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel traffic-panel"><div class="panel-heading"><div><h3>Ruch sieciowy</h3><p>Przepustowość interfejsu WAN</p></div><button class="period-select">Ostatnia godzina <ChevronDown size={14}/></button></div><div class="traffic-legend"><span><i class="legend-purple"></i>Pobieranie <b>42,6 Mb/s</b></span><span><i class="legend-blue"></i>Wysyłanie <b>8,3 Mb/s</b></span></div><div class="chart"><div class="chart-y"><span>60</span><span>45</span><span>30</span><span>15</span><span>0</span></div><svg viewBox="0 0 640 190" preserveAspectRatio="none" aria-label="Wykres ruchu sieciowego"><defs><linearGradient id="purpleFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9d5cff" stop-opacity=".36"/><stop offset="1" stop-color="#9d5cff" stop-opacity="0"/></linearGradient><linearGradient id="blueFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#399cff" stop-opacity=".22"/><stop offset="1" stop-color="#399cff" stop-opacity="0"/></linearGradient></defs><path class="gridline" d="M0 10H640 M0 52H640 M0 94H640 M0 136H640 M0 178H640"/><path d="M0 154 C35 150 42 100 82 110 S130 126 165 88 S220 72 250 96 S294 115 320 66 S366 20 392 58 S420 120 460 103 S500 122 540 82 S600 78 640 93 L640 180 L0 180Z" fill="url(#purpleFill)"/><path d="M0 154 C35 150 42 100 82 110 S130 126 165 88 S220 72 250 96 S294 115 320 66 S366 20 392 58 S420 120 460 103 S500 122 540 82 S600 78 640 93" fill="none" stroke="#a56aff" stroke-width="2.5"/><path d="M0 170 C35 166 48 158 82 162 S126 171 165 156 S205 166 250 154 S300 169 340 157 S385 161 420 150 S465 166 500 158 S550 151 580 160 S615 155 640 157 L640 180 L0 180Z" fill="url(#blueFill)"/><path d="M0 170 C35 166 48 158 82 162 S126 171 165 156 S205 166 250 154 S300 169 340 157 S385 161 420 150 S465 166 500 158 S550 151 580 160 S615 155 640 157" fill="none" stroke="#3b9eff" stroke-width="2"/></svg></div><div class="chart-x"><span>10:00</span><span>10:15</span><span>10:30</span><span>10:45</span><span>11:00</span><span>11:15</span></div></article>
+
+          <article class="panel connection-panel"><div class="panel-heading"><div><h3>Stan połączeń</h3><p>Podstawowe interfejsy</p></div><span class="live-pill"><i></i> LIVE</span></div><div class="connection-list"><div class="connection-item"><span class="connection-icon"><Globe2 size={18}/></span><div><strong>Internet WAN</strong><small>10.10.248.113 · DHCP</small></div><span class="status-pill">Połączono</span></div><div class="connection-item"><span class="connection-icon"><Network size={18}/></span><div><strong>Sieć LAN</strong><small>192.168.1.1 / 24</small></div><span class="status-pill">Aktywna</span></div><div class="connection-item"><span class="connection-icon"><Wifi size={18}/></span><div><strong>Wi-Fi 2,4 GHz</strong><small>Immortal_2G</small></div><span class="status-pill">Włączone</span></div><div class="connection-item"><span class="connection-icon"><Wifi size={18}/></span><div><strong>Wi-Fi 5 GHz</strong><small>Immortal_5G</small></div><span class="status-pill">Włączone</span></div></div></article>
+        </section>
+
+        <section class="bottom-grid"><article class="panel clients-panel"><div class="panel-heading"><div><h3>Podłączone urządzenia</h3><p>Urządzenia w Twojej sieci</p></div><button class="round-arrow"><ChevronRight size={17}/></button></div><div class="client-total"><strong>7</strong><span>aktywnych klientów</span></div><div class="client-icons"><span><Smartphone size={17}/></span><span><Monitor size={17}/></span><span><Cable size={17}/></span><span><Wifi size={17}/></span><span class="more-clients">+3</span></div><button class="text-link" onclick={() => activePage = 'clients'}>Zobacz urządzenia <ChevronRight size={14}/></button></article><article class="panel quick-panel"><div class="panel-heading"><div><h3>Szybkie akcje</h3><p>Najczęściej używane funkcje</p></div></div><div class="quick-actions"><button onclick={() => activePage = 'wifi'}><Wifi size={20}/><span>Konfiguruj Wi-Fi</span></button><button onclick={() => activePage = 'clients'}><Users size={20}/><span>Urządzenia</span></button><button onclick={() => activePage = 'system'}><RefreshCw size={20}/><span>System</span></button></div></article></section>
+      {:else if activePage === 'wifi'}
+        <section class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> USTAWIENIA BEZPRZEWODOWE</div><h1>Wi-Fi</h1><p>Skonfiguruj sieci bezprzewodowe 2,4 GHz i 5 GHz.</p></div><div class="wifi-actions"><span class={['saved-state', saved && 'visible']}><Check size={15}/> Zapisano lokalny podgląd</span><button class="primary-btn" onclick={saveWifi}><Check size={16}/> Zapisz zmiany</button></div></section>
+        <div class="wifi-tabs"><button class="selected"><Wifi size={16}/> Sieć główna</button><button><Users size={16}/> Sieć gościnna</button><button><Radio size={16}/> Harmonogram</button><button><LockKeyhole size={16}/> WPS</button></div>
+        <section class="wifi-cards">
+          <article class="panel wifi-band"><div class="band-heading"><div class="band-symbol two"><Wifi size={22}/></div><div><h3>Sieć 2,4 GHz</h3><p>802.11 b/g/n · Większy zasięg</p></div><label class="switch"><input type="checkbox" bind:checked={band24}/><span></span></label></div><div class="form-grid"><label>Nazwa sieci (SSID)<input bind:value={ssid24}/></label><label>Widoczność sieci<select><option>Widoczna</option><option>Ukryta</option></select></label><label>Zabezpieczenia<select bind:value={security24}><option>WPA2/WPA3</option><option>WPA2-PSK</option><option>WPA3-SAE</option></select></label><label>Hasło sieci<div class="password-wrap"><input type={showPassword ? 'text' : 'password'} bind:value={password}/><button onclick={() => showPassword = !showPassword}>{#if showPassword}<EyeOff size={16}/>{:else}<Eye size={16}/>{/if}</button></div></label><label>Kanał<select bind:value={channel24}><option>Auto (1)</option><option>1</option><option>6</option><option>11</option></select></label><label>Szerokość kanału<select bind:value={width24}><option>20 MHz</option><option>40 MHz</option><option>Auto 20/40 MHz</option></select></label></div><div class="band-footer"><span><i class="online-dot"></i> Radio aktywne</span><span>Aktualny kanał: 1</span></div></article>
+          <article class="panel wifi-band"><div class="band-heading"><div class="band-symbol five"><Wifi size={22}/></div><div><h3>Sieć 5 GHz</h3><p>802.11 a/n/ac · Wyższa przepustowość</p></div><label class="switch"><input type="checkbox" bind:checked={band5}/><span></span></label></div><div class="form-grid"><label>Nazwa sieci (SSID)<input bind:value={ssid5}/></label><label>Widoczność sieci<select><option>Widoczna</option><option>Ukryta</option></select></label><label>Zabezpieczenia<select bind:value={security5}><option>WPA2/WPA3</option><option>WPA2-PSK</option><option>WPA3-SAE</option></select></label><label>Hasło sieci<div class="password-wrap"><input type={showPassword ? 'text' : 'password'} bind:value={password}/><button onclick={() => showPassword = !showPassword}>{#if showPassword}<EyeOff size={16}/>{:else}<Eye size={16}/>{/if}</button></div></label><label>Kanał<select bind:value={channel5}><option>Auto (36)</option><option>36</option><option>40</option><option>44</option><option>48</option></select></label><label>Szerokość kanału<select bind:value={width5}><option>80 MHz</option><option>40 MHz</option><option>20 MHz</option></select></label></div><div class="band-footer"><span><i class="online-dot"></i> Radio aktywne</span><span>Aktualny kanał: 36 · VHT80</span></div></article>
+        </section>
+        <div class="info-note"><CircleHelp size={17}/><div><strong>Wskazówka dotycząca bezpieczeństwa</strong><p>WPA2/WPA3 Mixed Mode zapewnia obsługę nowszych urządzeń oraz kompatybilność ze starszymi klientami. Dostępne opcje będą zależeć od sterownika i możliwości urządzenia.</p></div></div>
+      {:else}
+        <section class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> IMMORTALWRT CONTROL</div><h1>{nav.find(n => n.id === activePage)?.label}</h1><p>Moduł jest przygotowywany do integracji z API routera.</p></div></section>
+        <article class="panel placeholder-panel"><div class="placeholder-icon"><Settings size={28}/></div><h2>Ta sekcja jest w budowie</h2><p>Interfejs jest już zaprojektowany. W kolejnym etapie podłączymy rzeczywiste dane i operacje przez ubus oraz UCI.</p><button class="secondary-btn" onclick={() => activePage = 'dashboard'}>Wróć do pulpitu <ChevronRight size={15}/></button></article>
+      {/if}
+      <footer><span>ImmortalWrt Control Center <b>·</b> build 0.1.0</span><span>Stworzone dla Archer C2 v3 <span class="footer-heart">✦</span></span></footer>
+    </div>
+  </main>
+</div>
