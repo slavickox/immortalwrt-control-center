@@ -1,5 +1,4 @@
 <script lang="ts">
-  import LuciOverview from './LuciOverview.svelte'
   import {
     Activity, Bell, ChevronDown, ChevronRight, CircleHelp, Cpu, Eye, PanelsTopLeft,
     EyeOff, Globe2, HardDrive, LayoutDashboard, LockKeyhole, Menu,
@@ -8,7 +7,7 @@
     RefreshCw, Cable, Check, Gauge, Radio
   } from '@lucide/svelte'
 
-  type Page = 'dashboard' | 'luci' | 'wifi' | 'network' | 'clients' | 'qos' | 'firewall' | 'services' | 'system'
+  type Page = 'dashboard' | 'wifi' | 'network' | 'clients' | 'qos' | 'firewall' | 'services' | 'system'
   let activePage = $state<Page>('dashboard')
   let dark = $state(true)
   let mobileMenu = $state(false)
@@ -41,6 +40,7 @@
   let wanMask = $state('255.255.255.252')
   let wanGateway = $state('10.10.248.114')
   let wanDns = $state('auto')
+  let dnsServers = $state(['1.1.1.1', '1.0.0.1', '', ''])
   let guestEnabled = $state(false)
   let guestSsid = $state('Immortal-Guest')
   let guestIsolation = $state(true)
@@ -65,7 +65,6 @@
 
   const nav = [
     { id: 'dashboard', label: 'Pulpit', icon: LayoutDashboard },
-    { id: 'luci', label: 'Centrum LuCI', icon: PanelsTopLeft },
     { id: 'network', label: 'Sieć', icon: Network },
     { id: 'wifi', label: 'Wi-Fi', icon: Wifi },
     { id: 'clients', label: 'Klienci', icon: Users },
@@ -74,6 +73,12 @@
     { id: 'services', label: 'Usługi', icon: SlidersHorizontal },
     { id: 'system', label: 'System', icon: Settings },
   ] as const
+
+  function saveNetworkDraft() {
+    const valid = dnsServers.every((value) => !value.trim() || value.trim().split('.').length === 4 && value.trim().split('.').every((part) => /^\\d{1,3}$/.test(part) && Number(part) <= 255))
+    if (!valid) { localNotice = 'Jeden z adresów DNS jest nieprawidłowy. Wpisz IPv4, np. 1.1.1.1.'; return }
+    localNotice = 'Ustawienia sieci i DNS sprawdzone lokalnie. Nie zostały jeszcze wysłane do routera.'
+  }
 
   function saveWifi() {
     saved = true
@@ -134,11 +139,9 @@
       </div>
     </header>
 
-    <nav class="mobile-dock" aria-label="Nawigacja główna">{#each mobileNav as item}<button class:active={activePage === item.id} onclick={() => activePage = item.id}><item.icon size={19}/><span>{item.label}</span></button>{/each}</nav>
+    <nav class="mobile-dock" aria-label="Nawigacja główna">{#each mobileNav as item}<button class={['dock-item', activePage === item.id && 'active']} onclick={() => activePage = item.id}><item.icon size={19}/><span>{item.label}</span></button>{/each}</nav>
     <div class="content">
-      {#if activePage === 'luci'}
-        <LuciOverview />
-      {:else if activePage === 'dashboard'}
+      {#if activePage === 'dashboard'}
         <section class="welcome-row">
           <div><div class="eyebrow"><span class="eyebrow-line"></span> CENTRUM ZARZĄDZANIA</div><h1>Witaj z powrotem.</h1><p>Oto aktualny stan Twojej sieci domowej.</p></div>
           <button class="secondary-btn"><RefreshCw size={15}/> Odśwież dane</button>
@@ -166,7 +169,7 @@
         <section class="bottom-grid"><article class="panel clients-panel"><div class="panel-heading"><div><h3>Podłączone urządzenia</h3><p>Urządzenia w Twojej sieci</p></div><button class="round-arrow"><ChevronRight size={17}/></button></div><div class="client-total"><strong>7</strong><span>aktywnych klientów</span></div><div class="client-icons"><span><Smartphone size={17}/></span><span><Monitor size={17}/></span><span><Cable size={17}/></span><span><Wifi size={17}/></span><span class="more-clients">+3</span></div><button class="text-link" onclick={() => activePage = 'clients'}>Zobacz urządzenia <ChevronRight size={14}/></button></article><article class="panel quick-panel"><div class="panel-heading"><div><h3>Szybkie akcje</h3><p>Najczęściej używane funkcje</p></div></div><div class="quick-actions"><button onclick={() => activePage = 'wifi'}><Wifi size={20}/><span>Konfiguruj Wi-Fi</span></button><button onclick={() => activePage = 'clients'}><Users size={20}/><span>Urządzenia</span></button><button onclick={() => activePage = 'system'}><RefreshCw size={20}/><span>System</span></button></div></article></section>
       {:else if activePage === 'wifi'}
         <section class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> USTAWIENIA BEZPRZEWODOWE</div><h1>Wi-Fi</h1><p>Skonfiguruj sieci bezprzewodowe 2,4 GHz i 5 GHz.</p></div><div class="wifi-actions"><span class={['saved-state', saved && 'visible']}><Check size={15}/> Zapisano lokalny podgląd</span><button class="primary-btn" onclick={saveWifi}><Check size={16}/> Zapisz zmiany</button></div></section>
-        <div class="wifi-tabs"><button class:selected={wifiTab === 'main'} onclick={() => wifiTab = 'main'}><Wifi size={16}/> Sieć główna</button><button class:selected={wifiTab === 'guest'} onclick={() => wifiTab = 'guest'}><Users size={16}/> Sieć gościnna</button><button class:selected={wifiTab === 'schedule'} onclick={() => wifiTab = 'schedule'}><Radio size={16}/> Harmonogram</button><button class:selected={wifiTab === 'wps'} onclick={() => wifiTab = 'wps'}><LockKeyhole size={16}/> WPS</button></div>
+        <div class="wifi-tabs"><button class={wifiTab === 'main' ? 'selected' : ''} onclick={() => wifiTab = 'main'}><Wifi size={16}/> Sieć główna</button><button class={wifiTab === 'guest' ? 'selected' : ''} onclick={() => wifiTab = 'guest'}><Users size={16}/> Sieć gościnna</button><button class={wifiTab === 'schedule' ? 'selected' : ''} onclick={() => wifiTab = 'schedule'}><Radio size={16}/> Harmonogram</button><button class={wifiTab === 'wps' ? 'selected' : ''} onclick={() => wifiTab = 'wps'}><LockKeyhole size={16}/> WPS</button></div>
         {#if wifiTab === 'guest'}
           <section class="panel section-panel"><div class="band-heading"><div class="band-symbol five"><Users size={22}/></div><div><h3>Opcjonalna sieć gościnna</h3><p>Osobna sieć — wyłączona domyślnie.</p></div><label class="switch"><input type="checkbox" bind:checked={guestEnabled}/><span></span></label></div><div class="form-grid"><label>SSID<input bind:value={guestSsid}/></label><label>Pasmo<select><option>2,4 GHz</option><option>5 GHz</option><option>Oba</option></select></label><label>Zabezpieczenia<select><option>WPA2-PSK</option><option>Brak</option></select></label><label>Hasło<input type="password" placeholder="Hasło gości"/></label></div><label class="check-row" style="margin-top:16px"><input type="checkbox" bind:checked={guestIsolation}/> Izoluj gości od sieci LAN <small>Wymaga osobnego interfejsu, DHCP i strefy firewall w OpenWrt.</small></label></section>
         {:else if wifiTab === 'schedule'}
@@ -180,13 +183,11 @@
         </section>
         <div class="info-note"><CircleHelp size={17}/><div><strong>Wskazówka dotycząca bezpieczeństwa</strong><p>WPA2/WPA3 Mixed Mode zapewnia obsługę nowszych urządzeń oraz kompatybilność ze starszymi klientami. Dostępne opcje będą zależeć od sterownika i możliwości urządzenia.</p></div></div>
       {:else if activePage === 'network'}
-        <section class="welcome-row"><div><div class="eyebrow">WAN · LAN · VLAN</div><h1>Sieć</h1><p>Połączenie WAN, mostek LAN i uproszczona konfiguracja VLAN.</p></div><button class="primary-btn" onclick={() => localNotice = 'Zmiany przygotowane lokalnie — nie zapisano ich na routerze.'}><Check size={15}/> Zapisz zmiany</button></section>
+        <section class="welcome-row"><div><div class="eyebrow">WAN · LAN · VLAN</div><h1>Sieć</h1><p>Połączenie WAN, mostek LAN i uproszczona konfiguracja VLAN.</p></div><button class="primary-btn" onclick={saveNetworkDraft}><Check size={15}/> Zapisz zmiany</button></section>
         <section class="panel section-panel"><div class="panel-heading"><div><h3>Internet WAN</h3><p>wan · modem ZTE MC889</p></div><span class="status-pill">DHCP</span></div><div class="form-grid"><label>Protokół<select bind:value={wanProtocol}><option value="dhcp">DHCP</option><option value="static">Statyczny adres IP</option></select></label><label>MTU<input value="1500" readonly/></label><label>Adres IP<input bind:value={wanIp} disabled={wanProtocol !== 'static'}/></label><label>Maska<input bind:value={wanMask} disabled={wanProtocol !== 'static'}/></label><label>Brama domyślna<input bind:value={wanGateway} disabled={wanProtocol !== 'static'}/></label><label>DNS<select bind:value={wanDns}><option value="auto">Automatycznie (DHCP)</option><option value="1.1.1.1">1.1.1.1</option><option value="8.8.8.8">8.8.8.8</option></select></label></div><p class="muted-copy" style="margin-top:12px">DHCP pobiera adres, maskę i bramę automatycznie — pola są zablokowane. PPPoE usunięte, ponieważ nie jest używane.</p></section>
         <section class="panel section-panel"><div class="panel-heading"><div><h3>LAN · mostek</h3><p>Mostek łączy porty LAN i Wi-Fi.</p></div><span class="status-pill">Aktywny</span></div><div class="form-grid"><label>Adres routera<input value="192.168.1.1"/></label><label>Maska<select><option>255.255.255.0 (/24)</option><option>255.255.0.0 (/16)</option></select></label><label>DHCP od<input value="192.168.1.100"/></label><label>DHCP do<input value="192.168.1.249"/></label><label>Dzierżawa<select><option>12h</option><option>24h</option><option>7d</option></select></label><label>Nazwa mostka<input value="br-lan" readonly/></label></div><div class="info-note"><CircleHelp size={17}/><div><strong>br-lan a vlan1</strong><p>Nie zmieniamy nazwy br-lan na vlan1: br-lan jest mostkiem, a VLAN 1 to osobny identyfikator sieci. Zrobimy kreator VLAN, ale nazwa mostka pozostanie poprawna.</p></div></div></section>
+        <section class="panel section-panel"><div class="panel-heading"><div><h3>DNS · serwery niestandardowe</h3><p>Możesz ustawić maksymalnie cztery adresy IPv4. Puste pola są pomijane.</p></div><span class="status-pill">Do 4 serwerów</span></div><div class="form-grid">{#each dnsServers as server, i}<label>DNS {i + 1}<input bind:value={dnsServers[i]} inputmode="decimal" placeholder={i === 0 ? '1.1.1.1' : 'Opcjonalny adres IPv4'}/></label>{/each}</div><p class="muted-copy" style="margin-top:12px">Przykłady: Cloudflare 1.1.1.1 / 1.0.0.1, Google 8.8.8.8 / 8.8.4.4. To na razie lokalny podgląd — router nie jest modyfikowany.</p></section>
         <section class="panel section-panel"><div class="panel-heading"><div><h3>VLAN</h3><p>Prosty widok do tworzenia VLAN-ów. Port mapping wymaga odczytu switcha swconfig.</p></div><button class="secondary-btn" onclick={() => localNotice = 'Nowy VLAN dodasz po odczytaniu mapowania portów switcha.'}>+ Dodaj VLAN</button></div><div class="data-table"><div class="table-row table-head"><span>VID</span><span>Nazwa</span><span>Typ</span><span>Przypisanie</span></div><div class="table-row"><strong>1</strong><span>LAN</span><span>Untagged</span><span>br-lan</span></div></div><div class="info-note"><CircleHelp size={17}/><div><strong>Archer C2 v3</strong><p>Urządzenie korzysta z switcha ath79/swconfig. Nie wpisujemy na sztywno portów, dopóki nie odczytamy rzeczywistej mapy CPU/uplink i LAN.</p></div></div></section>
-        <section class="welcome-row"><div><div class="eyebrow">KONFIGURACJA INTERFEJSÓW</div><h1>Sieć</h1><p>Połączenie WAN, adresacja LAN i DNS.</p></div><button class="primary-btn" onclick={() => localNotice = 'Ustawienia zapisane w podglądzie.'}><Check size={15}/> Zapisz zmiany</button></section>
-        <section class="dashboard-grid"><article class="panel"><div class="panel-heading"><div><h3>Internet WAN</h3><p>eth0 · Połączenie z modemem</p></div><span class="status-pill">Połączono</span></div><div class="form-grid"><label>Protokół<select><option>DHCP</option><option>Statyczny</option><option>PPPoE</option></select></label><label>MTU<input value="1500" readonly/></label><label>Adres IPv4<input value="10.10.248.113/30" readonly/></label><label>Brama<input value="10.10.248.114" readonly/></label><label>DNS<select><option>Automatyczne</option><option>1.1.1.1</option><option>8.8.8.8</option></select></label><label>Interfejs<input value="wan" readonly/></label></div></article><article class="panel"><div class="panel-heading"><div><h3>Sieć LAN</h3><p>Mostek br-lan</p></div><span class="status-pill">Aktywna</span></div><div class="form-grid"><label>Adres routera<input value="192.168.1.1"/></label><label>Maska<select><option>255.255.255.0 (/24)</option><option>255.255.0.0 (/16)</option></select></label><label>Początek DHCP<input value="192.168.1.100"/></label><label>Koniec DHCP<input value="192.168.1.249"/></label><label>Dzierżawa<select><option>12 godzin</option><option>24 godziny</option><option>7 dni</option></select></label><label>Mostek<input value="br-lan" readonly/></label></div></article></section>
-        <section class="panel section-panel"><div class="panel-heading"><div><h3>Interfejsy</h3><p>Podgląd stanu urządzeń sieciowych</p></div></div><div class="data-table"><div class="table-row table-head"><span>Interfejs</span><span>Typ</span><span>Adres</span><span>Status</span></div><div class="table-row"><strong>wan</strong><span>Ethernet · DHCP</span><span>10.10.248.113</span><span class="status-pill">UP</span></div><div class="table-row"><strong>br-lan</strong><span>Bridge</span><span>192.168.1.1</span><span class="status-pill">UP</span></div><div class="table-row"><strong>phy0-ap0</strong><span>Wi-Fi 2,4 GHz</span><span>—</span><span class="status-pill">UP</span></div><div class="table-row"><strong>phy1-ap0</strong><span>Wi-Fi 5 GHz</span><span>—</span><span class="status-pill">UP</span></div></div></section>
       {:else if activePage === 'clients'}
         <section class="welcome-row"><div><div class="eyebrow">URZĄDZENIA W SIECI</div><h1>Klienci</h1><p>Lista urządzeń korzystających z sieci lokalnej.</p></div><button class="secondary-btn" onclick={() => localNotice = 'Lista odświeżona — dane demonstracyjne.'}><RefreshCw size={15}/> Odśwież</button></section>
         <section class="metric-grid"><article class="metric-card"><div class="metric-head"><span>Urządzenia</span><span class="metric-icon purple"><Users size={17}/></span></div><div class="metric-value">7</div><div class="metric-foot">Wykryte w sieci</div></article><article class="metric-card"><div class="metric-head"><span>Wi-Fi</span><span class="metric-icon blue"><Wifi size={17}/></span></div><div class="metric-value">5</div><div class="metric-foot">Klienci bezprzewodowi</div></article><article class="metric-card"><div class="metric-head"><span>Ethernet</span><span class="metric-icon green"><Cable size={17}/></span></div><div class="metric-value">2</div><div class="metric-foot">Połączenia kablowe</div></article><article class="metric-card"><div class="metric-head"><span>Nowe</span><span class="metric-icon orange"><Bell size={17}/></span></div><div class="metric-value">1</div><div class="metric-foot">Ostatnie 24 godziny</div></article></section>

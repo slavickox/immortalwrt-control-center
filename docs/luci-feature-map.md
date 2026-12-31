@@ -81,3 +81,73 @@ The browser must never call ubus directly. A small router-side service should ex
 - support apply/confirm/rollback for connectivity-sensitive changes.
 
 No live router writes are implemented in this repository yet. The UI is a prototype until this backend exists.
+
+## Project decision — 2026-12-31
+
+The standalone **Centrum LuCI** overview is removed from the primary application navigation. Its scope is retained as an engineering backlog and will be implemented as native task-focused sections of the control center.
+
+### Implementation backlog
+- **Router integration and authentication:** authenticated backend session, admin password change, CSRF protection, narrowly scoped API and rpcd/ubus ACLs.
+- **Dashboard:** replace illustrative values with live ubus/sysfs/network measurements and visibly distinguish unavailable data.
+- **Network and VLAN:** detect the actual ath79/swconfig switch topology before exposing port assignment; do not assume fixed port numbers. Support tagged/untagged membership and safe preview/rollback.
+- **DNS:** allow up to four explicitly validated resolver addresses, display active versus configured resolvers, and preserve automatic DHCP DNS mode.
+- **Wi-Fi:** read driver/hostapd capabilities before offering security modes; avoid settings unsupported by ath9k/ath10k-ct on this device.
+- **Operations:** UCI transaction preview, timed rollback, explicit confirmation for disruptive changes, and audit log.
+- **Compatibility constraints:** Archer C2 v3 (ath79/generic, QCA9563, 64 MB RAM, 8 MB flash, legacy swconfig). Keep runtime and package footprint small; no arbitrary shell/ubus endpoint from the browser.
+
+### Acceptance criteria
+- No mock values are presented as live router status.
+- Configuration changes are validated before commit and recoverable through rollback.
+- VLAN wizard is driven by detected switch topology.
+- DNS supports up to four resolvers and validates IPv4/IPv6 input.
+- Password updates are performed only through an authenticated router-side API.
+- Mobile navigation remains compact and the primary workflow stays within native sections.
+
+## Project decision — 2026-12-31
+
+The standalone **Centrum LuCI** overview is removed from the primary application navigation. Its scope is retained as an engineering backlog and will be implemented as native task-focused sections of the control center.
+
+### Implementation backlog
+- **Router integration and authentication:** authenticated backend session, admin password change, CSRF protection, narrowly scoped API and rpcd/ubus ACLs.
+- **Dashboard:** replace illustrative values with live ubus/sysfs/network measurements and visibly distinguish unavailable data.
+- **Network and VLAN:** detect the actual ath79/swconfig switch topology before exposing port assignment; do not assume fixed port numbers. Support tagged/untagged membership and safe preview/rollback.
+- **DNS:** allow up to four explicitly validated resolver addresses, display active versus configured resolvers, and preserve automatic DHCP DNS mode.
+- **Wi-Fi:** read driver/hostapd capabilities before offering security modes; avoid settings unsupported by ath9k/ath10k-ct on this device.
+- **Operations:** UCI transaction preview, timed rollback, explicit confirmation for disruptive changes, and audit log.
+- **Compatibility constraints:** Archer C2 v3 (ath79/generic, QCA9563, 64 MB RAM, 8 MB flash, legacy swconfig). Keep runtime and package footprint small; no arbitrary shell/ubus endpoint from the browser.
+
+### Acceptance criteria
+- No mock values are presented as live router status.
+- Configuration changes are validated before commit and recoverable through rollback.
+- VLAN wizard is driven by detected switch topology.
+- DNS supports up to four resolvers and validates IPv4/IPv6 input.
+- Password updates are performed only through an authenticated router-side API.
+- Mobile navigation remains compact and the primary workflow stays within native sections.
+
+## Project decision — 2026-12-31
+
+The standalone **Centrum LuCI** overview is removed from the primary application navigation. Its scope is retained as an engineering backlog and will be implemented as native task-focused sections of the control center.
+
+### Implementation backlog
+- **Router integration and authentication:** authenticated backend session, admin password change, CSRF protection, narrowly scoped API and rpcd/ubus ACLs.
+- **Dashboard:** replace illustrative values with live ubus/sysfs/network measurements and visibly distinguish unavailable data.
+- **Network and VLAN:** detect the actual ath79/swconfig switch topology before exposing port assignment; do not assume fixed port numbers. Support tagged/untagged membership and safe preview/rollback.
+- **DNS:** allow up to four explicitly validated resolver addresses, display active versus configured resolvers, and preserve automatic DHCP DNS mode.
+- **Wi-Fi:** read driver/hostapd capabilities before offering security modes; avoid settings unsupported by ath9k/ath10k-ct on this device.
+- **Operations:** UCI transaction preview, timed rollback, explicit confirmation for disruptive changes, and audit log.
+- **Compatibility constraints:** Archer C2 v3 (ath79/generic, QCA9563, 64 MB RAM, 8 MB flash, legacy swconfig). Keep runtime and package footprint small; no arbitrary shell/ubus endpoint from the browser.
+
+### Acceptance criteria
+- No mock values are presented as live router status.
+- Configuration changes are validated before commit and recoverable through rollback.
+- VLAN wizard is driven by detected switch topology.
+- DNS supports up to four resolvers and validates IPv4/IPv6 input.
+- Password updates are performed only through an authenticated router-side API.
+- Mobile navigation remains compact and the primary workflow stays within native sections.
+
+## UI cleanup — 2026-12-31
+
+- Usunięto powielony blok WAN/LAN/interfejsów z zakładki Sieć.
+- Dodano cztery pola DNS IPv4 z walidacją i pomijaniem pustych pól.
+- Zapis DNS pozostaje lokalnym podglądem; brak komunikacji z routerem i brak zmian w jego konfiguracji.
+- Kreator VLAN nadal oczekuje na rzeczywisty odczyt portów swconfig; nie wolno zakładać numeracji portów.
